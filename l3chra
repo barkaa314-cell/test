@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تنظيم المصروفات — السبت → الخميس</title>
+
+  <style>
+    :root{
+      /* Light theme */
+      --bg:#f6f8ff;
+      --bg2:#eef3ff;
+      --card:#ffffff;
+      --text:#0f172a;     /* slate-900 */
+      --muted:#5b6b86;    /* slate-ish */
+      --line:#dbe3f2;
+      --accent:#2f6bff;
+      --accent2:#15b8a6;
+      --good:#16a34a;
+      --bad:#ef4444;
+      --warn:#f59e0b;
+      --shadow: 0 12px 28px rgba(16,24,40,.08);
+      --radius:16px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+      background:
+        radial-gradient(1100px 700px at 10% 0%, rgba(47,107,255,.18), transparent 60%),
+        radial-gradient(900px 600px at 90% 10%, rgba(21,184,166,.14), transparent 60%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      color:var(--text);
+    }
+
+    .wrap{max-width:1100px;margin:18px auto;padding:0 12px 24px}
+
+    header{
+      display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+      padding:10px 4px;
+    }
+    h1{margin:0;font-size:18px}
+    .sub{color:var(--muted);font-size:12px;line-height:1.6}
+
+    .pill{
+      padding:8px 10px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.7);
+      border-radius:999px;
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+      box-shadow: 0 6px 16px rgba(16,24,40,.06);
+    }
+
+    .card{
+      margin-top:12px;
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .hd{
+      padding:12px;
+      border-bottom:1px solid var(--line);
+      display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+      background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.75));
+    }
+
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{
+      padding:8px 10px;border-radius:999px;border:1px solid var(--line);
+      background:rgba(15,23,42,.03);
+      color:var(--muted);
+      font-size:12px;
+      cursor:pointer;user-select:none;
+    }
+    .tab.active{
+      border-color: rgba(47,107,255,.35);
+      color: var(--text);
+      background: rgba(47,107,255,.12);
+    }
+
+    .bd{padding:12px}
+
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .row > *{flex:1}
+
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+
+    input, select, button{
+      width:100%;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--text);
+      outline:none;
+      box-shadow: 0 6px 14px rgba(16,24,40,.05);
+    }
+    input::placeholder{color:rgba(91,107,134,.7)}
+
+    button{
+      cursor:pointer;
+      border:1px solid rgba(47,107,255,.35);
+      background: linear-gradient(180deg, rgba(47,107,255,.95), rgba(47,107,255,.78));
+      color:#fff;
+      font-weight:800;
+      box-shadow: 0 10px 18px rgba(47,107,255,.20);
+    }
+    button.secondary{
+      border:1px solid var(--line);
+      background: rgba(15,23,42,.04);
+      color: var(--text);
+      box-shadow: 0 6px 14px rgba(16,24,40,.05);
+    }
+    button.danger{
+      border:1px solid rgba(239,68,68,.35);
+      background: linear-gradient(180deg, rgba(239,68,68,.92), rgba(239,68,68,.74));
+      box-shadow: 0 10px 18px rgba(239,68,68,.15);
+    }
+    .mini{width:auto;font-size:12px;padding:8px 10px;border-radius:10px;white-space:nowrap}
+
+    .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+
+    .notice{
+      border:1px solid rgba(245,158,11,.35);
+      background: rgba(245,158,11,.12);
+      color:#7a4b00;
+      padding:10px 12px;
+      border-radius:14px;
+      font-size:12px;
+      line-height:1.6;
+    }
+
+    .list{display:flex;flex-direction:column;gap:8px}
+
+    .item{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.8);
+      border-radius:14px;
+      padding:10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      box-shadow: 0 10px 18px rgba(16,24,40,.06);
+    }
+    .meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+    .t{font-weight:900;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+    .tag{
+      padding:4px 8px;border-radius:999px;border:1px solid var(--line);
+      background: rgba(15,23,42,.03);
+      color:var(--muted);
+      font-size:11px;
+      white-space:nowrap
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      border-radius:14px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      background:#fff;
+      box-shadow: 0 12px 22px rgba(16,24,40,.06);
+    }
+    th, td{
+      padding:10px;
+      border-bottom:1px solid var(--line);
+      font-size:13px;
+      text-align:right;
+      vertical-align:top
+    }
+    th{
+      color:var(--muted);
+      font-weight:900;
+      background: rgba(15,23,42,.02)
+    }
+    tr:last-child td{border-bottom:none}
+
+    .num{font-variant-numeric: tabular-nums}
+    .pos{color:var(--good);font-weight:900}
+    .neg{color:var(--bad);font-weight:900}
+
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+    @media (max-width:520px){.kpis{grid-template-columns:1fr}}
+    .kpi{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:14px;
+      padding:10px;
+      box-shadow: 0 12px 22px rgba(16,24,40,.06);
+    }
+    .kpi .lbl{color:var(--muted);font-size:12px;margin-bottom:6px}
+    .kpi .val{font-size:18px;font-weight:1000}
+
+    .footerbar{
+      display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      margin-top:10px;color:var(--muted);font-size:12px
+    }
+
+    .hr{height:1px;background:var(--line);margin:12px 0}
+    .smallSelect{min-width:260px}
+
+    /* nicer checkbox */
+    input[type="checkbox"]{
+      width:auto;
+      accent-color: var(--accent);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>تنظيم المصروفات — حساب أسبوعي (السبت → الخميس)</h1>
+        <div class="sub">كتدخل المشاركين + المصروفات… وكيحسب لك فآخر السيمانة شكون يخلص لمن. (الجمعة كتتمشي للسيمانة اللي من بعد)</div>
+      </div>
+      <div class="pill" id="todayPill">📅 اليوم: ...</div>
+    </header>
+
+    <div class="card">
+      <div class="hd">
+        <div class="tabs">
+          <div class="tab active" data-tab="setup">1) المشاركين</div>
+          <div class="tab" data-tab="expense">2) زيد مصروف</div>
+          <div class="tab" data-tab="summary">3) الملخص والتصفية</div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="periodSelect" class="smallSelect"></select>
+          <button class="mini secondary" id="newPeriodBtn">+ سيمانة جديدة</button>
+        </div>
+      </div>
+
+      <div class="bd">
+        <!-- المشاركين -->
+        <section id="tab-setup">
+          <div class="row">
+            <div>
+              <label>تاريخ داخل السيمانة (غالبًا السبت)</label>
+              <input type="date" id="setupDate" />
+              <div class="hint">
+                السيمانة: السبت → الخميس (6 أيام).<br>
+                إذا اخترتي الجمعة: كتتحسب فالسيمانة اللي كتبدأ السبت اللي من بعد.
+              </div>
+            </div>
+            <div>
+              <label>اسم السيمانة (اختياري)</label>
+              <input type="text" id="setupName" placeholder="مثال: سيمانة 01-02-2026" />
+            </div>
+            <div style="flex:.7">
+              <label>&nbsp;</label>
+              <button id="createOrUpdatePeriodBtn">حفظ السيمانة</button>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <div>
+              <label>زيد شخص جديد</label>
+              <div class="row">
+                <input type="text" id="newPersonName" placeholder="اسم الشخص..." />
+                <button class="mini" id="addPersonBtn" style="flex:.4">إضافة</button>
+              </div>
+              <div class="hint">الأسماء كتتبقى محفوظة فالجهاز (localStorage).</div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <div>
+              <label>اختار المشاركين ديال هاد السيمانة</label>
+              <div id="participantsBox" class="list"></div>
+              <div class="hint">حتى اللي ما صرف والو خاصو يدخل فالتقسيم (حيت مشارك).</div>
+            </div>
+            <div>
+              <div class="notice">
+                ✅ مجموع المصاريف ÷ عدد المشاركين = نصيب الواحد.<br>
+                الرصيد = (اللي خلّص) − (نصيبُه).<br>
+                الموجب: يتردّ ليه. السالب: يخلّص.
+              </div>
+              <div class="hr"></div>
+              <button class="secondary" id="wipeAllBtn">مسح كل البيانات</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- المصروفات -->
+        <section id="tab-expense" style="display:none">
+          <div class="row">
+            <div>
+              <label>التاريخ</label>
+              <input type="date" id="expDate" />
+            </div>
+            <div>
+              <label>شكون خلّص؟</label>
+              <select id="expPayer"></select>
+            </div>
+            <div>
+              <label>المبلغ</label>
+              <input type="number" id="expAmount" min="0" step="0.01" placeholder="مثال: 35" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <div>
+              <label>فاش خسر؟</label>
+              <input list="purposeSuggestions" id="expPurpose" placeholder="مثال: ماكلة / طوبيس / لوازم..." />
+              <datalist id="purposeSuggestions"></datalist>
+              <div class="hint">كتكتب بحريتك، وكيولي كيقترح عليك الكلمات اللي كتبتي من قبل.</div>
+            </div>
+            <div style="flex:.6">
+              <label>&nbsp;</label>
+              <button id="addExpenseBtn">حفظ المصروف</button>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <div>
+              <label>مصاريف السيمانة المختارة</label>
+              <div style="overflow:auto">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>التاريخ</th>
+                      <th>الشخص</th>
+                      <th>المبلغ</th>
+                      <th>فاش خسر</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="expensesTbody"></tbody>
+                </table>
+              </div>
+
+              <div class="footerbar">
+                <div id="expensesCount">—</div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <button class="mini secondary" id="exportJsonBtn">Export JSON</button>
+                  <button class="mini danger" id="deletePeriodBtn">حذف هاد السيمانة</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- الملخص -->
+        <section id="tab-summary" style="display:none">
+          <div class="kpis">
+            <div class="kpi">
+              <div class="lbl">مجموع المصاريف</div>
+              <div class="val num" id="kpiTotal">0.00</div>
+            </div>
+            <div class="kpi">
+              <div class="lbl">عدد المشاركين</div>
+              <div class="val num" id="kpiN">0</div>
+            </div>
+            <div class="kpi">
+              <div class="lbl">نصيب الواحد</div>
+              <div class="val num" id="kpiShare">0.00</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>الرصيد ديال كل واحد</label>
+              <div style="overflow:auto">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الشخص</th>
+                      <th>مجموع اللي خلّص</th>
+                      <th>نصيبُه</th>
+                      <th>الرصيد</th>
+                    </tr>
+                  </thead>
+                  <tbody id="balancesTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <div>
+              <label>التصفية (شكون يخلص لمن)</label>
+              <div id="settlementBox" class="list"></div>
+              <div class="hint">كتخرج لائحة تحويلات باش تسدو الحسابات.</div>
+            </div>
+            <div>
+              <div class="notice">
+                ⚠️ هاد النسخة كتقسم كل مصروف على المشاركين كاملين بالتساوي.
+              </div>
+              <div class="hr"></div>
+              <button class="secondary" id="printBtn">طبع / PDF</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   Storage (localStorage)
+   ========================= */
+const STORAGE_KEY = "weekly_expense_splitter_v1";
+const state = loadState();
+
+function defaultState(){
+  return { people:[], periods:[], expenses:[], purposes:[], selectedPeriodId:null };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return { ...defaultState(), ...parsed };
+  }catch{
+    return defaultState();
+  }
+}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+/* =========================
+   Helpers
+   ========================= */
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+const pad2 = (n) => String(n).padStart(2,"0");
+function uid(prefix="id"){
+  return prefix + "_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+}
+function toISODate(d){
+  const y = d.getFullYear();
+  const m = pad2(d.getMonth()+1);
+  const day = pad2(d.getDate());
+  return `${y}-${m}-${day}`;
+}
+function parseISODate(iso){
+  const [y,m,d] = iso.split("-").map(Number);
+  return new Date(y, m-1, d);
+}
+function fmtPeriod(startISO, endISO){ return `${startISO} → ${endISO}`; }
+function money(x){ return Number(x||0).toFixed(2); }
+function escapeHtml(s){
+  return String(s)
+    .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+}
+
+/* =========================
+   Period rule: السبت → الخميس (6 أيام)
+   الجمعة كتتمشي للسيمانة اللي كتبدأ السبت اللي من بعد
+   JS getDay(): 0 الأحد .. 6 السبت
+   ========================= */
+function computePeriodStart(date){
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const dow = d.getDay();
+  if(dow === 5){ // الجمعة
+    d.setDate(d.getDate() + 1);
+    return d;
+  }
+  const diff = (dow - 6 + 7) % 7;
+  d.setDate(d.getDate() - diff);
+  return d;
+}
+function computePeriodEnd(startDate){
+  const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+  d.setDate(d.getDate() + 5); // الخميس
+  return d;
+}
+function getOrCreatePeriodForDate(dateISO){
+  const d = parseISODate(dateISO);
+  const start = computePeriodStart(d);
+  const end = computePeriodEnd(start);
+  const startISO = toISODate(start);
+  const endISO = toISODate(end);
+
+  let p = state.periods.find(x => x.startISO === startISO && x.endISO === endISO);
+  if(!p){
+    p = { id: uid("p"), startISO, endISO, name:`سيمانة ${startISO}`, participantIds:[], createdAt:Date.now() };
+    state.periods.unshift(p);
+    state.selectedPeriodId = p.id;
+    saveState();
+  }
+  return p;
+}
+function getSelectedPeriod(){
+  if(!state.selectedPeriodId){
+    const p = getOrCreatePeriodForDate(toISODate(new Date()));
+    state.selectedPeriodId = p.id;
+    saveState();
+  }
+  return state.periods.find(p => p.id === state.selectedPeriodId) || null;
+}
+function sortPeriods(){
+  state.periods.sort((a,b) => b.startISO.localeCompare(a.startISO));
+}
+
+/* =========================
+   Tabs
+   ========================= */
+function setTab(tab){
+  $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+  $("#tab-setup").style.display   = tab === "setup"   ? "" : "none";
+  $("#tab-expense").style.display = tab === "expense" ? "" : "none";
+  $("#tab-summary").style.display = tab === "summary" ? "" : "none";
+  renderAll();
+}
+
+/* =========================
+   Render
+   ========================= */
+function renderHeader(){
+  $("#todayPill").textContent = `📅 اليوم: ${toISODate(new Date())}`;
+}
+function renderPeriodSelect(){
+  sortPeriods();
+  const sel = $("#periodSelect");
+  sel.innerHTML = "";
+
+  if(state.periods.length === 0) getSelectedPeriod();
+
+  state.periods.forEach(p => {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = `${p.name} — ${fmtPeriod(p.startISO, p.endISO)}`;
+    if(p.id === state.selectedPeriodId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+function renderSetupFields(){
+  const p = getSelectedPeriod();
+  if(!p) return;
+  $("#setupDate").value = p.startISO;
+  $("#setupName").value = p.name || "";
+}
+function renderParticipants(){
+  const p = getSelectedPeriod();
+  const box = $("#participantsBox");
+  box.innerHTML = "";
+
+  if(state.people.length === 0){
+    box.innerHTML = `<div class="notice">زيد شي أسماء فالأول، ومن بعد علم على المشاركين.</div>`;
+    return;
+  }
+
+  state.people.forEach(person => {
+    const isChecked = p.participantIds.includes(person.id);
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `
+      <div class="meta">
+        <div class="t">${escapeHtml(person.name)}</div>
+        <div class="s">${isChecked ? "✅ مشارك" : "— ما مشاركش"}</div>
+      </div>
+      <div class="actions">
+        <label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--muted);font-size:12px">
+          <input type="checkbox" ${isChecked ? "checked" : ""} data-person="${person.id}">
+          مشارك
+        </label>
+        <button class="mini secondary" data-delperson="${person.id}">حذف</button>
+      </div>
+    `;
+    box.appendChild(div);
+  });
+
+  box.querySelectorAll('input[type="checkbox"][data-person]').forEach(cb => {
+    cb.addEventListener("change", (e) => {
+      const id = e.target.dataset.person;
+      const p = getSelectedPeriod();
+      if(e.target.checked){
+        if(!p.participantIds.includes(id)) p.participantIds.push(id);
+      }else{
+        p.participantIds = p.participantIds.filter(x => x !== id);
+      }
+      saveState(); renderAll();
+    });
+  });
+
+  box.querySelectorAll('button[data-delperson]').forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.delperson;
+      if(!confirm("واش متأكد بغيت تحذف هاد الشخص؟")) return;
+
+      state.people = state.people.filter(x => x.id !== id);
+      state.periods.forEach(pp => pp.participantIds = pp.participantIds.filter(x => x !== id));
+      state.expenses = state.expenses.filter(ex => ex.payerId !== id);
+
+      saveState(); renderAll();
+    });
+  });
+}
+function renderExpensePayerSelect(){
+  const p = getSelectedPeriod();
+  const sel = $("#expPayer");
+  sel.innerHTML = "";
+
+  const participants = (p?.participantIds || []).map(pid => state.people.find(x => x.id === pid)).filter(Boolean);
+
+  if(participants.length === 0){
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "— علم على المشاركين فتبويب (المشاركين) —";
+    sel.appendChild(opt);
+    sel.disabled = true;
+  }else{
+    sel.disabled = false;
+    participants.forEach(person => {
+      const opt = document.createElement("option");
+      opt.value = person.id;
+      opt.textContent = person.name;
+      sel.appendChild(opt);
+    });
+  }
+}
+function renderPurposeSuggestions(){
+  const dl = $("#purposeSuggestions");
+  dl.innerHTML = "";
+  const uniq = Array.from(new Set(state.purposes)).slice(-20).reverse();
+  uniq.forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s;
+    dl.appendChild(opt);
+  });
+}
+function renderExpensesTable(){
+  const p = getSelectedPeriod();
+  const tbody = $("#expensesTbody");
+  tbody.innerHTML = "";
+
+  if(!p){
+    $("#expensesCount").textContent = "—";
+    return;
+  }
+
+  const exps = state.expenses
+    .filter(ex => ex.periodId === p.id)
+    .sort((a,b) => b.dateISO.localeCompare(a.dateISO));
+
+  if(exps.length === 0){
+    tbody.innerHTML = `<tr><td colspan="5" class="muted">ما كاين حتى مصروف فهاد السيمانة.</td></tr>`;
+  }else{
+    exps.forEach(ex => {
+      const person = state.people.find(x => x.id === ex.payerId);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="num">${ex.dateISO}</td>
+        <td>${escapeHtml(person?.name || "—")}</td>
+        <td class="num">${money(ex.amount)}</td>
+        <td>${escapeHtml(ex.purpose || "—")}</td>
+        <td style="width:1%"><button class="mini secondary" data-delexp="${ex.id}">حذف</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  $("#expensesCount").textContent = `عدد المصاريف: ${exps.length}`;
+
+  tbody.querySelectorAll('button[data-delexp]').forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.delexp;
+      state.expenses = state.expenses.filter(x => x.id !== id);
+      saveState(); renderAll();
+    });
+  });
+}
+
+function computeSummary(periodId){
+  const p = state.periods.find(x => x.id === periodId);
+  if(!p) return null;
+
+  const participants = p.participantIds
+    .map(pid => state.people.find(x => x.id === pid))
+    .filter(Boolean);
+
+  const exps = state.expenses.filter(ex => ex.periodId === p.id);
+
+  const total = exps.reduce((s,ex) => s + Number(ex.amount||0), 0);
+  const n = participants.length;
+  const share = n > 0 ? total / n : 0;
+
+  const paidMap = new Map();
+  participants.forEach(person => paidMap.set(person.id, 0));
+  exps.forEach(ex => {
+    if(!paidMap.has(ex.payerId)) return;
+    paidMap.set(ex.payerId, paidMap.get(ex.payerId) + Number(ex.amount||0));
+  });
+
+  const balances = participants.map(person => {
+    const paid = paidMap.get(person.id) || 0;
+    const bal = paid - share;
+    return { name: person.name, paid, share, balance: bal };
+  });
+
+  // Settlement (greedy)
+  const creditors = balances.filter(b => b.balance > 1e-9).map(b => ({...b, rem: b.balance})).sort((a,b) => b.rem - a.rem);
+  const debtors   = balances.filter(b => b.balance < -1e-9).map(b => ({...b, rem: -b.balance})).sort((a,b) => b.rem - a.rem);
+
+  const transfers = [];
+  let i=0, j=0;
+  while(i < debtors.length && j < creditors.length){
+    const d = debtors[i], c = creditors[j];
+    const amt = Math.min(d.rem, c.rem);
+    if(amt > 1e-9){
+      transfers.push({ from: d.name, to: c.name, amount: amt });
+      d.rem -= amt; c.rem -= amt;
+    }
+    if(d.rem <= 1e-9) i++;
+    if(c.rem <= 1e-9) j++;
+  }
+
+  return { total, n, share, balances, transfers };
+}
+
+function renderSummary(){
+  const p = getSelectedPeriod();
+  if(!p) return;
+
+  const sum = computeSummary(p.id);
+  if(!sum) return;
+
+  $("#kpiTotal").textContent = money(sum.total);
+  $("#kpiN").textContent = String(sum.n);
+  $("#kpiShare").textContent = money(sum.share);
+
+  const tb = $("#balancesTbody");
+  tb.innerHTML = "";
+  if(sum.n === 0){
+    tb.innerHTML = `<tr><td colspan="4" class="muted">حدد المشاركين.</td></tr>`;
+  }else{
+    sum.balances.sort((a,b) => b.balance - a.balance).forEach(b => {
+      const cls = b.balance >= 0 ? "pos" : "neg";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(b.name)}</td>
+        <td class="num">${money(b.paid)}</td>
+        <td class="num">${money(b.share)}</td>
+        <td class="num ${cls}">${money(b.balance)}</td>
+      `;
+      tb.appendChild(tr);
+    });
+  }
+
+  const box = $("#settlementBox");
+  box.innerHTML = "";
+  if(sum.transfers.length === 0){
+    box.innerHTML = `<div class="item"><div class="meta"><div class="t">✅ ما كايناش تصفية</div><div class="s">إما ما كايناش مصاريف أو الحساب متوازن.</div></div><div class="tag">OK</div></div>`;
+  }else{
+    sum.transfers.forEach(t => {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <div class="meta">
+          <div class="t">${escapeHtml(t.from)} ⟵ يخلص ⟶ ${escapeHtml(t.to)}</div>
+          <div class="s">المبلغ: <span class="num">${money(t.amount)}</span></div>
+        </div>
+        <div class="tag">تصفية</div>
+      `;
+      box.appendChild(div);
+    });
+  }
+}
+
+function renderAll(){
+  renderHeader();
+  renderPeriodSelect();
+  renderSetupFields();
+  renderParticipants();
+  renderExpensePayerSelect();
+  renderPurposeSuggestions();
+  renderExpensesTable();
+  renderSummary();
+}
+
+/* =========================
+   Events / Init
+   ========================= */
+function init(){
+  const todayISO = toISODate(new Date());
+  $("#setupDate").value = todayISO;
+  $("#expDate").value = todayISO;
+
+  $$(".tab").forEach(t => t.addEventListener("click", () => setTab(t.dataset.tab)));
+
+  $("#periodSelect").addEventListener("change", (e) => {
+    state.selectedPeriodId = e.target.value;
+    saveState(); renderAll();
+  });
+
+  $("#newPeriodBtn").addEventListener("click", () => {
+    const p = getOrCreatePeriodForDate(toISODate(new Date()));
+    state.selectedPeriodId = p.id;
+    saveState();
+    setTab("setup");
+  });
+
+  $("#createOrUpdatePeriodBtn").addEventListener("click", () => {
+    const iso = $("#setupDate").value || toISODate(new Date());
+    const name = ($("#setupName").value || "").trim();
+    const p = getOrCreatePeriodForDate(iso);
+    p.name = name ? name : `سيمانة ${p.startISO}`;
+    state.selectedPeriodId = p.id;
+    saveState(); renderAll();
+  });
+
+  $("#addPersonBtn").addEventListener("click", () => {
+    const name = ($("#newPersonName").value || "").trim();
+    if(!name) return;
+
+    if(state.people.some(p => p.name.trim() === name)){
+      $("#newPersonName").value = "";
+      renderAll();
+      return;
+    }
+
+    state.people.push({ id: uid("u"), name });
+    $("#newPersonName").value = "";
+    saveState(); renderAll();
+  });
+
+  $("#addExpenseBtn").addEventListener("click", () => {
+    const dateISO = $("#expDate").value || toISODate(new Date());
+    const payerId = $("#expPayer").value;
+    const amount = Number($("#expAmount").value);
+    const purpose = ($("#expPurpose").value || "").trim();
+
+    if(!payerId){
+      alert("علم على المشاركين أولاً.");
+      return;
+    }
+    if(!Number.isFinite(amount) || amount <= 0){
+      alert("دخل مبلغ صحيح.");
+      return;
+    }
+
+    const period = getOrCreatePeriodForDate(dateISO);
+
+    // إذا المؤدي ماشي مشارك، نضيفوه تلقائيًا
+    if(!period.participantIds.includes(payerId)){
+      period.participantIds.push(payerId);
+    }
+
+    state.expenses.push({
+      id: uid("e"),
+      periodId: period.id,
+      dateISO,
+      payerId,
+      amount: Math.round(amount * 100) / 100,
+      purpose
+    });
+
+    if(purpose){
+      state.purposes.push(purpose);
+      if(state.purposes.length > 200) state.purposes = state.purposes.slice(-200);
+    }
+
+    state.selectedPeriodId = period.id;
+
+    $("#expAmount").value = "";
+    $("#expPurpose").value = "";
+    saveState(); renderAll();
+  });
+
+  $("#deletePeriodBtn").addEventListener("click", () => {
+    const p = getSelectedPeriod();
+    if(!p) return;
+    if(!confirm(`حذف "${p.name}"؟`)) return;
+
+    state.expenses = state.expenses.filter(ex => ex.periodId !== p.id);
+    state.periods = state.periods.filter(pp => pp.id !== p.id);
+    state.selectedPeriodId = state.periods[0]?.id || null;
+
+    saveState(); renderAll();
+  });
+
+  $("#exportJsonBtn").addEventListener("click", () => {
+    const p = getSelectedPeriod();
+    const data = {
+      exportedAt: new Date().toISOString(),
+      selectedPeriod: p,
+      people: state.people,
+      expenses: state.expenses.filter(ex => ex.periodId === p.id)
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `expenses_${p.startISO}_to_${p.endISO}.json`;
+    a.click();
+
+    URL.revokeObjectURL(url);
+  });
+
+  $("#printBtn").addEventListener("click", () => window.print());
+
+  $("#wipeAllBtn").addEventListener("click", () => {
+    if(!confirm("مسح كل البيانات؟")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+
+  getSelectedPeriod();
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
